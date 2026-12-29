@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.api
+    environment:
+      DATABASE_URL: sqlite:////data/horizon.db
+      STORAGE_DIR: /data/storage
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-change-me-0123456789abcdef}
+      MAX_UPLOAD_MB: "100"
+      CORS_ORIGINS: http://localhost:5173
+    volumes:
+      - horizon_data:/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+  web:
+    build:
+      context: ..
+      dockerfile: infrastructure/Dockerfile.web
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+volumes:
+  horizon_data:
